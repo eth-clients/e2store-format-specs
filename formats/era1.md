@@ -32,9 +32,11 @@
 
 	block-index := starting-number | index | index | index ... | count
 
- starting-number is the first block number in the archive. Every index is a
- defined relative to index's location in the file. The total number of block
- entries in the file is recorded in count.
+ starting-number is the first block number in the archive. Every index is the
+ offset of the block's CompressedHeader entry, counted from the start of the
+ BlockIndex entry (its header), so it is negative. The total number of block
+ entries in the file is recorded in count. Each value is 8 bytes, little-endian;
+ an index is a two's complement signed integer, as in `SlotIndex`.
 
  Due to the accumulator size limit of 8192, the maximum number of blocks in
  an Era1 batch is also 8192.
