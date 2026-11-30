@@ -30,14 +30,15 @@
 	header-record := { block-hash: Bytes32, total-difficulty: Uint256 }
 	accumulator   := hash_tree_root([]header-record, 8192)
 
- BlockIndex stores relative offsets to each compressed block entry. The
- format is:
+ BlockIndex stores relative offsets to the CompressedHeader entry of each
+ block, which is followed by the other entries of its block-tuple. The format
+ is:
 
 	block-index := starting-number | index | index | index ... | count
 
- starting-number is the first block number in the archive. Every index is a
- defined relative to index's location in the file. The total number of block
- entries in the file is recorded in count.
+ The encoding of the values and the origin of the indexes are defined in
+ [BlockIndex](../types/0x6632.md). As the BlockIndex is the last entry of the
+ file, every index is negative.
 
  Due to the accumulator size limit of 8192, the maximum number of blocks in
  an Era1 batch is also 8192.
