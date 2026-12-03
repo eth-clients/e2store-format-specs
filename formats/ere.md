@@ -57,6 +57,8 @@ Where `indexes` represents the index of each block component:
 
 The value `component-count` is the number of indexes stored by `indexes`. It should be in the range of 2-5, depending on whether `CompressedSlimReceipts`, `TotalDifficulty` and `Proofs` are present.
 
+The optional indexes keep this order, but `component-count` alone does not tell which ones are present: with 4 components, the last two can be `receipts-index` and `difficulty-index`, `receipts-index` and `proof-index`, or `difficulty-index` and `proof-index`. A reader identifies each index by the type of the entry it points at. Every block of a file has the same components.
+
 The encoding of the values and the origin of the indexes are defined in [DynamicBlockIndex](../types/0x6732.md). As the `DynamicBlockIndex` is the last entry of the file, every index is negative.
 
 Due to the accumulator size limit of 8192, the maximum number of blocks in an Era batch is also 8192. This is also the value of `SLOTS_PER_HISTORICAL_ROOT`[^3] on the Beacon chain, so it is nice to align on the value.
