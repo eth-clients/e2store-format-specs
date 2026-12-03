@@ -1,7 +1,7 @@
 # E2HS files
 
  E2HS files are themselves e2store files. For more information on this format,
- see the [documentation](https:github.com/status-im/nimbus-eth2/blob/stable/docs/e2store.md).
+ see the [documentation](https://github.com/status-im/nimbus-eth2/blob/stable/docs/e2store.md).
 
  The overall structure of an E2HS file follows closely the structure of an Era file
  which contains consensus Layer data (and as a byproduct, EL data after the merge).
@@ -26,9 +26,10 @@
 
 	block-index := starting-number | index | index | index ... | count
 
- `starting-number` is the first block number in the archive. Every index is a
- defined relative to index's location in the file. The total number of block
- entries in the file is recorded in count.
+ `starting-number` is the first block number in the archive. Unlike in Era1 files, every
+ index is the offset of a block's `CompressedHeaderWithProof` entry counted from the start
+ of the file, so the first index is 8, right after the `Version` entry. The total number of
+ block entries in the file is recorded in count.
 
  `other-entries` is an extension point for future record types in the `e2hs` format. The positioning of these allows the indices to continue to be looked up from the back of the group.
 
