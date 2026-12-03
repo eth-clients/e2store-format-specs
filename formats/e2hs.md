@@ -1,5 +1,8 @@
 # E2HS files
 
+> [!WARNING]
+> E2HS is deprecated and superseded by [Ere](./ere.md), which stores the same data per block: headers, bodies, receipts and canonicalness proofs. Ere keeps the proof in a separate `Proof` entry instead of encoding it with the header, and adds total difficulty, accumulator roots and an index to every block component. New implementations should use Ere.
+
  E2HS files are themselves e2store files. For more information on this format,
  see the [documentation](https:github.com/status-im/nimbus-eth2/blob/stable/docs/e2store.md).
 
