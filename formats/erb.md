@@ -235,5 +235,5 @@ So a downloader can fetch `mainnet-00269-<root>.era` and
 same canonical history. The cost is that erb generation requires either the
 matching era file or the beacon state at end-of-era to compute the short
 root - a self-contained alternative (e.g. the last beacon block root from
-the last populated sidecar entry, like `e2hs` does) would avoid that
-dependency at the cost of full file-name pairing.
+the last populated sidecar entry, like `ere` does with its last block hash)
+would avoid that dependency at the cost of full file-name pairing.
