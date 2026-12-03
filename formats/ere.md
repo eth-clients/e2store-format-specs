@@ -25,7 +25,7 @@ For example, a default mainnet Ere file is named `mainnet-00000-4bb7de2e.ere`, w
 
 The format can be summarized with the following expression:
 
-       ere := Version | CompressedHeader+ | CompressedBody+ | CompressedSlimReceipts* | Proofs* | TotalDifficulty* | other-entries* | Accumulator? | DynamicBlockIndex
+       ere := Version | CompressedHeader+ | CompressedBody+ | CompressedSlimReceipts* | Proof* | TotalDifficulty* | other-entries* | AccumulatorRoot? | DynamicBlockIndex
 
 Each basic element is its own e2store entry:
 
@@ -36,7 +36,7 @@ Each basic element is its own e2store entry:
        TotalDifficulty		  = { type: [0x06, 0x00], data: uint256(header.total_difficulty) }
        Proof              	  = { type: [0x0b, 0x00], data: snappyFramed(rlp([proof-type, ssz(BlockProofHistoricalHashesAccumulator) | ssz(BlockProofHistoricalRoots) | ssz(BlockProofHistoricalSummariesCapella) | ssz(BlockProofHistoricalSummariesDeneb) | ssz(BlockProofHistoricalSummariesGloas)]))}
        AccumulatorRoot        = { type: [0x07, 0x00], data: hash_tree_root(List(HeaderRecord, 8192)) }
-       Index                  = { type: [0x67, 0x32], data: index }
+       DynamicBlockIndex      = { type: [0x67, 0x32], data: block-index }
 
 A few notes on individual elements:
 
