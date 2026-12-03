@@ -10,7 +10,6 @@ Historical data providers offer **three primary storage formats**:
 - [**Era**(Beacon Chain History)](./formats/era.md) - Stores data from the genesis of the Beacon Chain onwards. Can be used by Execution layer clients for history **from The Merge onward**, including historical block data.
 - [**Erc**(Blinded Beacon Chain History)](./formats/erc.md) - Like Era, but stores blinded blocks where the execution payload is replaced by its root. Smaller than Era; pair with an Ere file for the execution layer data.
 - [**E2SS**(Execution State)](./formats/e2ss.md) - **State snapshots** for execution clients.
-- [**E2HS**(Execution Layer History)](./formats/e2hs.md) (*deprecated*, superseded by [Ere](./formats/ere.md)) - **full execution layer history** for execution clients, provides data from genesis to latest, headers are accompanied by proofs of canonicalness.
 - [**Erb**(Blob)](./formats/erb.md) - Era file equivalent for blob data; stores blobs and KZG proofs paired with an `.era` file by filename.
 
 ## E2store Types
@@ -20,8 +19,8 @@ No e2store type may be reused. A list of all defined E2store types can be found 
 
 | Name  |  Language | Known Supported Formats (may support more check documentation)  | Short Description  |
 |---|---|---|---| 
-| [trin-e2store](https://github.com/ethereum/trin/tree/master/crates/e2store)  | Rust | [Era](./formats/era.md), [Era1](./formats/era1.md), [E2SS](./formats/e2ss.md), [E2HS](./formats/e2hs.md) |   | 
-| [@ethereumjs/e2store](https://github.com/ethereumjs/ethereumjs-monorepo/tree/master/packages/e2store) | Javascript | [Era](./formats/era.md), [Era1](./formats/era1.md), [E2HS](./formats/e2hs.md) |   |
+| [trin-e2store](https://github.com/ethereum/trin/tree/master/crates/e2store)  | Rust | [Era](./formats/era.md), [Era1](./formats/era1.md), [E2SS](./formats/e2ss.md) |   | 
+| [@ethereumjs/e2store](https://github.com/ethereumjs/ethereumjs-monorepo/tree/master/packages/e2store) | Javascript | [Era](./formats/era.md), [Era1](./formats/era1.md) |   |
 | [go-ethereum](https://github.com/ethereum/go-ethereum/tree/master/internal/era) | Go | [Ere](./formats/ere.md) |   |
 | [nimbus-eth1](https://github.com/status-im/nimbus-eth1/tree/master/execution_chain/history/e2store_formats) | Nim | [Ere](./formats/ere.md), [Era1](./formats/era1.md) |   |
 | [nimbus-eth2](https://github.com/status-im/nimbus-eth2/blob/stable/ncli/era.nim) | Nim | [Era](./formats/era.md) |   |
