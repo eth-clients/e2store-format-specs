@@ -15,7 +15,7 @@ and post-merge. It is intended to be a companion to the Era format.
 * `short-block-hash` is the first 4 bytes of the hash of the last block in the file, lower-case hex-encoded (8 characters).
 * `profile` is an optional postfix for non-default subset profiles, encoded as a lower-case ASCII string and separated from the base name with `-`.
 
-The filename without a `profile` postfix is reserved for the default, fully verifiable profile intended for long-term storage and distribution. Files that omit recommended components such as `Proof` entries, or otherwise use a subset profile, should include the profile postfix so consumers can distinguish their contents from the default profile.
+The filename without a `profile` postfix is reserved for the default, fully verifiable profile intended for long-term storage and distribution. Files that omit recommended components such as `Proof` entries, or otherwise use a subset profile, MUST include the profile postfix so consumers can distinguish their contents from the default profile.
 
 The defined profiles are `noproofs`, which omits `Proof` entries, and `noreceipts`, which omits `CompressedSlimReceipts` entries. Profiles can be combined in alphabetical order when separated by `-`.
 
@@ -42,7 +42,7 @@ A few notes on individual elements:
 
 - `CompressedSlimReceipts` is optional and a different format than the consensus EIP-2718 format to optimize internal use in clients.
 - `Proof` is a *highly recommended* component that provides the corresponding proof for each `CompressedHeader` in the file corresponding to the Portal Network proofs specification[^1]. It's possible to have multiple proof types in the same file at fork boundaries.
-- `TotalDifficulty` is optional and little-endian encoded.
+- `TotalDifficulty` is little-endian encoded and only present in files with pre-merge blocks, see [Merge transition](#merge-transition).
 - `AccumulatorRoot` is optional and only defined for epochs with pre-merge data.
 - `HeaderRecord` is defined in the Portal Network specification[^2].
 - `other-entries` is a placeholder for other potential objects to be added to Ere.
@@ -57,6 +57,8 @@ Where `indexes` represents the index of each block component:
 
 The value `component-count` is the number of indexes stored by `indexes`. It should be in the range of 2-5, depending on whether `CompressedSlimReceipts`, `TotalDifficulty` and `Proofs` are present.
 
+The optional indexes keep this order, and every block of a file has the same components. Which ones are present follows from the file name and the era: `receipts-index` unless the profile includes `noreceipts`, `difficulty-index` only when the file contains pre-merge blocks, and `proof-index` unless the profile includes `noproofs`. A file whose `component-count` does not match is invalid. When reading a component through the index, readers MUST check that the entry has the expected type.
+
 The encoding of the values and the origin of the indexes are defined in [DynamicBlockIndex](../types/0x6732.md). As the `DynamicBlockIndex` is the last entry of the file, every index is negative.
 
 Due to the accumulator size limit of 8192, the maximum number of blocks in an Era batch is also 8192. This is also the value of `SLOTS_PER_HISTORICAL_ROOT`[^3] on the Beacon chain, so it is nice to align on the value.
@@ -64,7 +66,7 @@ Due to the accumulator size limit of 8192, the maximum number of blocks in an Er
 ### Merge transition
 
 There are some small differences between pre-merge and post-merge `ere` files:
-- `TotalDifficulty` should only be encoded for `ere` files pre-merge. For the epoch where the merge occurs, fill all remaining post-merge blocks with the final total difficulty of the chain.
+- `TotalDifficulty` MUST be encoded for every block of `ere` files that contain pre-merge blocks, and MUST NOT be encoded for `ere` files that contain only post-merge blocks. For the epoch where the merge occurs, fill all remaining post-merge blocks with the final total difficulty of the chain.
 - `AccumulatorRoot` should only be encoded for `ere` files pre-merge. For the epoch where the merge occurs, compute the root for an incomplete epoch where only pre-merge blocks are recorded in the accumulator.
 
 ### Proof type
