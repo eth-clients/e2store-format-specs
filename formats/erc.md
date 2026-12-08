@@ -2,7 +2,7 @@
 
 `.erc` files are special instances of `.e2s` files that follow a more strict content format optimised for reading and long-term storage and distribution.
 
-The blocks stored are *blinded* - the execution part of the block is replaced with a root of the execution payload, at the cost of not containing the execution layer history. The execution layer data referenced by the payloads of an era is available from [Ere files](ere.md) - note that ere files are numbered by execution block number, not by era, so the payloads of a given era may span one or more ere files, and pre-merge eras have no corresponding execution blocks at all.
+The blocks stored are *blinded* - the execution payload of the block is replaced with its `ExecutionPayloadHeader`, at the cost of not containing the execution layer history. The execution layer data referenced by the payloads of an era is available from [Ere files](ere.md) - note that ere files are numbered by execution block number, not by era, so the payloads of a given era may span one or more ere files, and pre-merge eras have no corresponding execution blocks at all.
 
 Erc files contain groups consisting of a state and the blinded blocks that led up to it, limited to `SLOTS_PER_HISTORICAL_ROOT` slots each.
 
@@ -55,10 +55,10 @@ The structure of the erc file gives it the following properties:
 
 ## Blinded blocks
 
-A blinded block is a beacon block with the execution payload replaced by the root of the payload. The exact encoding depends on the fork, derived from the slot of the block as with any other block entry:
+A blinded block is a beacon block with the execution payload replaced by its `ExecutionPayloadHeader`. The exact encoding depends on the fork, derived from the slot of the block as with any other block entry:
 
 * pre-Bellatrix forks have no execution payload, and the block is stored as-is - there is nothing to blind
-* from Bellatrix to the fork before Gloas, `body.execution_payload` is replaced by `body.execution_payload_root: Root` - the `hash_tree_root` of the `ExecutionPayload`
+* from Bellatrix to the fork before Gloas, `body.execution_payload` is replaced by `body.execution_payload_header`, the `ExecutionPayloadHeader` of the corresponding fork
 * from Gloas onwards, the execution payload is not part of the beacon block at all, so the block is already blinded and is stored as-is
 
 The entry is a signed blinded block:
@@ -71,7 +71,7 @@ class SignedBlindedBeaconBlock(Container):
 
 where `BlindedBeaconBlock` is the `BeaconBlock` of the corresponding fork with the modifications above.
 
-Because SSZ merkleizes a container field to its 32-byte root, replacing `execution_payload` with a `Root` field holding `hash_tree_root(execution_payload)` does not change the merkleization of the block. The `hash_tree_root` of a blinded block is thus exactly the `hash_tree_root` of the full block it was blinded from - the same root that is stored in `state.block_roots` and signed by the proposer.
+The `ExecutionPayloadHeader` has exactly the same `hash_tree_root` as the `ExecutionPayload` it is made from, so replacing `execution_payload` with `execution_payload_header` does not change the merkleization of the block. The `hash_tree_root` of a blinded block is thus exactly the `hash_tree_root` of the full block it was blinded from - the same root that is stored in `state.block_roots` and signed by the proposer.
 
 ## Reading erc files
 
@@ -135,7 +135,7 @@ To verify the internal consistency of an erc file, the following checks should b
   * the genesis erc file does not have any blocks
 * the signature of each block can be verified by the keys in the given state (or any newer state).
 
-The `execution_payload_root` field of blinded blocks cannot be verified against the era state alone - the state only commits to the payload of the latest slot. It can instead be verified against the execution layer data, for example by cross-checking it with the execution block from the [`.ere` file](ere.md) covering the corresponding execution block number.
+The `execution_payload_header` field of blinded blocks cannot be verified against the era state alone - the state only commits to the payload of the latest slot. It can instead be verified against the execution layer data, for example by cross-checking it with the execution block from the [`.ere` file](ere.md) covering the corresponding execution block number.
 
 Extended verification consists of verifying a list of erc files against a particular history anchored in a checkpoint or a head block. Verification starts from a well-known finalized checkpoint for a slot within the era, using `anchor_state_root = checkpoint_state.state_roots[0]` as anchor and walking the erc files as a linked list.
 
@@ -180,7 +180,7 @@ Using the first era number and the last root allows a reading application to qui
 
 ## Why does blinding not change the root of the block?
 
-In SSZ, a container field contributes its 32-byte `hash_tree_root` to the merkleization of its parent - the raw contents of the container are not part of the parent's tree. Replacing the field with a `Bytes32` field holding the same value thus produces an identical merkle chunk, and the root of the block is unchanged. This is what makes blinded blocks verifiable against `state.block_roots` and their proposer signatures checkable without ever seeing the payload.
+In SSZ, a container field contributes its 32-byte `hash_tree_root` to the merkleization of its parent - the raw contents of the container are not part of the parent's tree. The `ExecutionPayloadHeader` has exactly the same `hash_tree_root` as the payload it replaces, so swapping one for the other produces an identical merkle chunk and leaves the root of the block unchanged. This is what makes blinded blocks verifiable against `state.block_roots` and their proposer signatures checkable without ever seeing the payload.
 
 ## How long is an era?
 
